@@ -136,13 +136,29 @@ def _ffmpeg():
         return "ffmpeg"
 
 
+MUSIC_STATE = HERE / "music_state.txt"   # remembers which track was used last
+
+
+def next_track():
+    """Takes the tracks in turn (1, 2, 3, 4, 1, 2 ...) so every track is used equally."""
+    tracks = sorted(MUSIC.glob("*.mp3")) + sorted(MUSIC.glob("*.m4a")) + sorted(MUSIC.glob("*.wav"))
+    if not tracks:
+        return None
+    try:
+        last = int(MUSIC_STATE.read_text().strip())
+    except (OSError, ValueError):
+        last = -1
+    i = (last + 1) % len(tracks)
+    MUSIC_STATE.write_text(str(i))
+    return tracks[i]
+
+
 def render_reel(quote, out_path, track=None):
     """Reel (9:16): the same card, still, with music. Short so it loops cleanly."""
     out_path = Path(out_path)
     frame = out_path.with_suffix(".jpg")
     draw_card(quote, REEL_SIZE).save(frame, "JPEG", quality=95)
-    tracks = sorted(MUSIC.glob("*.mp3")) + sorted(MUSIC.glob("*.m4a")) + sorted(MUSIC.glob("*.wav"))
-    track = track or (random.choice(tracks) if tracks else None)
+    track = track or next_track()
     cmd = [_ffmpeg(), "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", str(frame)]
     if track:
         cmd += ["-i", str(track), "-map", "0:v", "-map", "1:a",

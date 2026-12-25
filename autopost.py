@@ -49,9 +49,15 @@ MIN_LEAD_MINUTES = 20        # Facebook needs slots at least ~10 min ahead
 
 
 # StoicRise: fixed posting times (India time), photo and reel alternating.
-# 5:30-9:30 AM India = US evening. Minute :37 avoids GitHub's busy :00. If you change these, change the cron lines in post.yml too.
-SLOT_TIMES = ["02:37", "05:37", "07:37", "09:37", "12:37", "17:37", "20:37", "23:37"]
-REEL_SLOTS = ["05:37", "09:37", "17:37", "23:37"]   # the others are photo posts
+# India time. 4:30-10:30 AM = US evening, 5:30-8:30 PM = US morning, 10:30 PM-12:30 AM = US lunch.
+# Minute :37/:07 avoids GitHub's busy :00. If you change these, change the cron lines in post.yml too.
+SLOT_TIMES = [
+    "00:07", "01:37", "02:37", "03:07", "04:37", "06:37", "07:37", "09:37",
+    "10:37", "13:37", "17:37", "18:37", "19:37", "20:37", "22:37", "23:37",
+]
+# 10 reels (3 in your strongest window, 12-3 AM India), 6 photos spread through the day.
+PHOTO_SLOTS = ["03:07", "10:37", "13:37", "17:37", "20:37", "23:37"]
+REEL_SLOTS = [t for t in SLOT_TIMES if t not in PHOTO_SLOTS]
 
 
 def daily_times():
@@ -72,7 +78,7 @@ def _old_daily_times():
 
 # ---------------- Quote supply ----------------
 RESERVE_BELOW = 10           # use reserve.txt only when the queue is this low
-REFILL_BELOW = 40            # ask the AI for more when the queue drops below this
+REFILL_BELOW = 60            # ask the AI for more when the queue drops below this
 BATCH_SIZE = 20              # quotes asked for per AI call
 SIMILARITY_LIMIT = 0.80      # 0-1; above this two quotes count as "the same"
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL") or "gemini-flash-lite-latest"
