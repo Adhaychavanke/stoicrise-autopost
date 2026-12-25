@@ -4,7 +4,8 @@ on:
   schedule:
     # One run at each posting time (UTC = India time minus 5:30).
     # If you change SLOT_TIMES in autopost.py, change this line too.
-    - cron: "7 0,2,4,7,12,15,18,21 * * *"
+    - cron: "7 1,2,4,5,8,12,13,14,15,17,18,20,21,23 * * *"
+    - cron: "37 18,21 * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -39,6 +40,6 @@ jobs:
         run: |
           git config user.name "autopost-bot"
           git config user.email "autopost-bot@users.noreply.github.com"
-          git add quotes.txt history.txt scheduled.json reserve.txt
+          git add quotes.txt history.txt scheduled.json reserve.txt music_state.txt
           git commit -m "scheduled posts" || echo "nothing to save"
           git push
