@@ -14,7 +14,7 @@ NAME = "StoicRise"
 HANDLE = "@stoicrisee"
 PHOTO_SIZE = (1080, 1350)      # 4:5 photo post
 REEL_SIZE = (1080, 1920)       # 9:16 reel
-REEL_SECONDS = 6               # reel length; it loops on Facebook
+REEL_SECONDS = 9               # reel length; it loops on Facebook (testing 9 s from 29 Dec 2026)
 BG = (0, 0, 0)
 NAME_COLOR = (240, 240, 240)
 HANDLE_COLOR = (125, 128, 132)
@@ -153,12 +153,46 @@ def next_track():
     return tracks[i]
 
 
+def _seamless(ff, track, need, out_wav):
+    """Silence trimmed from both ends; a short track is repeated with small crossfades (no gap or click)."""
+    clean = Path(out_wav).with_name("clean.wav")
+    trim = ("silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+            "silenceremove=start_periods=1:start_threshold=-45dB,areverse")
+    subprocess.run([ff, "-y", "-loglevel", "error", "-i", str(track), "-af", trim, "-ar", "44100", "-ac", "2",
+                    str(clean)], check=True)
+    try:
+        import wave
+        with wave.open(str(clean)) as w:
+            dur = w.getnframes() / w.getframerate()
+    except Exception:
+        dur = 0
+    if dur <= 0.5:
+        return track
+    if dur >= need:
+        return clean
+    xf, n = 0.25, 2
+    while n * dur - (n - 1) * xf < need:
+        n += 1
+    cmd = [ff, "-y", "-loglevel", "error"]
+    for _ in range(n):
+        cmd += ["-i", str(clean)]
+    chain, last = [], "[0:a]"
+    for i in range(1, n):
+        chain.append(f"{last}[{i}:a]acrossfade=d={xf}:c1=tri:c2=tri[a{i}]")
+        last = f"[a{i}]"
+    cmd += ["-filter_complex", ";".join(chain), "-map", last, str(out_wav)]
+    subprocess.run(cmd, check=True)
+    return Path(out_wav)
+
+
 def render_reel(quote, out_path, track=None):
     """Reel (9:16): the same card, still, with music. Short so it loops cleanly."""
     out_path = Path(out_path)
     frame = out_path.with_suffix(".jpg")
     draw_card(quote, REEL_SIZE).save(frame, "JPEG", quality=95)
     track = track or next_track()
+    if track:
+        track = _seamless(_ffmpeg(), track, REEL_SECONDS + 1, out_path.with_suffix(".wav"))
     cmd = [_ffmpeg(), "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", str(frame)]
     if track:
         cmd += ["-i", str(track), "-map", "0:v", "-map", "1:a",
