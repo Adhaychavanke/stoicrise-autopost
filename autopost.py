@@ -52,11 +52,11 @@ MIN_LEAD_MINUTES = 20        # Facebook needs slots at least ~10 min ahead
 # India time. 4:30-10:30 AM = US evening, 5:30-8:30 PM = US morning, 10:30 PM-12:30 AM = US lunch.
 # Minute :37/:07 avoids GitHub's busy :00. If you change these, change the cron lines in post.yml too.
 SLOT_TIMES = [
-    "00:07", "01:37", "02:37", "03:07", "04:37", "06:37", "07:37", "09:37",
-    "10:37", "13:37", "17:37", "18:37", "19:37", "20:37", "22:37", "23:37",
+    "00:07", "00:37", "01:37", "02:37", "03:07", "04:37", "05:07", "05:37",
+    "06:37", "18:07", "18:37", "19:37", "20:37", "21:37", "22:37", "23:37",
 ]
 # 10 reels (3 in your strongest window, 12-3 AM India), 6 photos spread through the day.
-PHOTO_SLOTS = ["03:07", "10:37", "13:37", "17:37", "20:37", "23:37"]
+PHOTO_SLOTS = ["00:37", "03:07", "05:37", "18:07", "20:37", "23:37"]
 REEL_SLOTS = [t for t in SLOT_TIMES if t not in PHOTO_SLOTS]
 
 
