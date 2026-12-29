@@ -4,8 +4,8 @@ on:
   schedule:
     # One run at each posting time (UTC = India time minus 5:30).
     # If you change SLOT_TIMES in autopost.py, change this line too.
-    - cron: "7 1,2,4,5,8,12,13,14,15,17,18,20,21,23 * * *"
-    - cron: "37 18,21 * * *"
+    - cron: "7 0,1,13,14,15,16,17,18,19,20,21,23 * * *"
+    - cron: "37 12,18,21,23 * * *"
   workflow_dispatch: {}
 
 permissions:
